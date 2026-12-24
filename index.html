@@ -39,7 +39,7 @@ function ask(){const c=card('<h2>Ask Jarvis</h2><div></div><p></p><textarea rows
 const views={
 Home(){if(location.hash=='#colin'){const c=card('<h2>Colin, this one is for you</h2>');link('Get me to the house',D.go[0],c);
  guide('Jarvis',"Your dad meant to draw you a map. Then you were already on your way, so we got to work.",c);
- guide('Qwen',"I offered to carry your bags. I have no arms. So I counted sand dunes instead.",c);
+ guide('Qwen',"I planned you a welcome parade. So far it is me and one very unimpressed sand crab.",c);
  guide('Jarvis',"He sent very firm opinions about trains. Tap the house button above and it will get you there. Welcome, Colin.",c)}guide('Jarvis',season=='w'?"Welcome to the dunes. Start here, dig deeper when you like, and do mind the shelf ice.":"Welcome to the dunes. Start here, dig deeper when you like. The lake is open.");
  ask();const g=card('<h2>Getting here</h2><p>95 Diana Road, Ogden Dunes. From I-94, look for Bass Pro. Trains may hold you at the crossing: just wait.</p>');link('Easy way',D.go[0],g);link('Scenic way',D.go[1],g);
  card(`<h2>Today</h2><div>Sunset at our beach: <b>${sunset()}</b></div><div>Diana Road runs front to back. The main entrance road takes you back to Shore Drive.</div>`);
