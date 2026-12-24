@@ -161,4 +161,32 @@ const flakes=Array.from({length:60},()=>[Math.random(),Math.random(),1+Math.rand
 function burst(){for(let i=0;i<70;i++)bits.push([innerWidth/2,innerHeight/2,(Math.random()-.5)*11,Math.random()*-10,`hsl(${Math.random()*360},90%,60%)`,60])}
 function tick(){cv.width=innerWidth;cv.height=innerHeight;if(season=='w'&&!still){cx.fillStyle='#fffa';for(const f of flakes){f[1]=(f[1]+f[2]/1500)%1;cx.beginPath();cx.arc(f[0]*cv.width+Math.sin(f[1]*20)*8,f[1]*cv.height,f[2],0,7);cx.fill()}}
  bits=bits.filter(b=>--b[5]>0);for(const b of bits){b[0]+=b[2];b[1]+=b[3];b[3]+=.3;cx.fillStyle=b[4];cx.fillRect(b[0],b[1],7,7)}requestAnimationFrame(tick)}
-draw();tick();</script>
+draw();tick();</script><script>(()=>{const P=[[41.61673,-87.18959],[41.61777,-87.19003],[41.6187,-87.18993],[41.62014,-87.19],[41.6202,-87.19024],[41.6202,-87.19041],[41.62018,-87.19055],[41.62007,-87.19092],[41.61989,-87.19141],[41.61952,-87.19244],[41.61872,-87.19455],[41.61847,-87.19536],[41.61833,-87.19596],[41.61828,-87.19638],[41.61825,-87.19669]];
+const xy=p=>[(p[1]+87.19)*83200,(p[0]-41.618)*111200],Q=P.map(xy),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const at=[0];for(let i=1;i<Q.length;i++)at.push(at[i-1]+dist(Q[i-1],Q[i]));const END=at[at.length-1],TURN=at[3],COURT=at[12];
+const near=c=>{let best=[1e9,0];for(let i=1;i<Q.length;i++){const a=Q[i-1],b=Q[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((c[0]-a[0])*dx+(c[1]-a[1])*dy)/(dx*dx+dy*dy))),d=dist(c,[a[0]+t*dx,a[1]+t*dy]);if(d<best[0])best=[d,at[i-1]+t*(at[i]-at[i-1])]}return best};
+const box=document.createElement('div');box.style.cssText='position:fixed;right:8px;top:8px;z-index:9999;max-width:78%;text-align:right';
+const b=document.createElement('button'),cap=document.createElement('div');cap.style.cssText='display:none;margin-top:6px;padding:10px 12px;border-radius:12px;background:#000d;color:#fff;font:600 16px sans-serif;text-align:left';
+b.textContent='🔊 Talk me in';b.style.cssText='padding:9px 14px;border:0;border-radius:20px;background:#1668d6;color:#fff;font:700 15px sans-serif;box-shadow:0 2px 8px #0008';box.append(b,cap);document.body.append(box);
+let watch=null,lock=null,said={},last=0,wasOn=false,prev=null;
+const tell=(t,again)=>{cap.style.display='block';cap.textContent=t;say('Jarvis',t);last=Date.now()};
+const once=(k,t)=>{if(said[k])return false;said[k]=1;tell(t);return true};
+function step(q){const p=[q.coords.latitude,q.coords.longitude];if(q.coords.accuracy>120)return;const c=xy(p),toDoor=dist(c,Q[Q.length-1]),[off,s]=near(c),moved=prev?dist(c,prev):0;if(moved>15||!prev)prev=c;
+ if(toDoor>4000){cap.style.display='block';cap.textContent='On. I will speak up about five minutes out ('+(toDoor/1609).toFixed(1)+' miles to go).';return}
+ if(off<45&&(s>60||wasOn)){wasOn=true;said.lost=0;
+  if(END-s<30){once('here','You have arrived. 95 Diana Road, on your right. Louis is expecting you.');stop();return}
+  if(s>=COURT-60){once('court','Almost there. Passing Diana Court. The house is just ahead on your right.');return}
+  if(s>=TURN+40){if(!once('diana','Keep going straight on Diana Road.')&&moved>15&&Date.now()-last>40000)tell('Keep going straight.');return}
+  if(s>=TURN-90){once('turn','Turn left onto Diana Road, by the mailboxes and the Christmas tree.');return}
+  if(!once('hill','Keep going straight. Diana Road is on your left, up ahead.')&&moved>15&&Date.now()-last>40000)tell('Keep going straight.');return}
+ const gate=dist(c,Q[0]),east=p[1]>P[0][1];
+ if(gate<220){once('gate','Turn '+(east?'right':'left')+' at the Ogden Dunes entrance, onto Hillcrest Road. If a train is on the tracks, just wait.');return}
+ if(wasOn){once('lost','You may have missed a turn. Turn around when it is safe and head back to Diana Road.');return}
+ if(once('five','About five minutes out. Stay on the road to Route 12. The entrance is by the South Shore train station.'))return;
+ if(Math.abs(p[0]-P[0][0])<.0025&&moved>15&&Date.now()-last>45000)tell('Keep going straight. The entrance will be on your '+(east?'right':'left')+'.')}
+function stop(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;if(lock)lock.release().catch(()=>{});lock=null;b.textContent='🔊 Talk me in'}
+b.onclick=async()=>{if(watch!=null){stop();cap.style.display='none';speechSynthesis.cancel();return}if(!navigator.geolocation){tell('This phone will not share its location.');return}
+ said={};wasOn=false;prev=null;b.textContent='⏹ Stop directions';tell('Voice directions are on. Keep this page open with the screen on. I will speak up about five minutes out.');
+ watch=navigator.geolocation.watchPosition(step,e=>{if(e.code==1){tell('I cannot see your location. Allow location for this page.');stop()}else{cap.style.display='block';cap.textContent='Looking for your location...'}},{enableHighAccuracy:true,maximumAge:2000});
+ try{lock=await navigator.wakeLock.request('screen')}catch(e){}}})();
+</script>
