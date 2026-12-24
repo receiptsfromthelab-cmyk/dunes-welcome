@@ -32,12 +32,16 @@ function sunset(){const d=new Date(),r=Math.PI/180,n=Math.floor((d-new Date(d.ge
  const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(41.62*r)*Math.cos(dec))-Math.tan(41.62*r)*Math.tan(dec))/r;
  const min=720-4*(-87.19-ha)-eq,u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(min)));return u.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'})}
 function until(m,day){const n=new Date(),t=new Date(n.getFullYear(),m-1,day);if(t<new Date(n.toDateString()))t.setFullYear(t.getFullYear()+1);return Math.round((t-new Date(n.toDateString()))/864e5)}
+function ask(){const c=card('<h2>Ask Jarvis</h2><div></div><p></p><textarea rows=3 placeholder="Something else? Type it, or tap the mic on your keyboard."></textarea>'),out=c.querySelector('p');
+ [['Where is the house?','95 Diana Road, Ogden Dunes. Use the Get me to the house button.'],['Stuck at a train?','Just wait it out. It is part of the sightseeing.'],['Lost in the neighborhood?','Diana Road runs front to back. The main entrance road takes you back to Shore Drive.'],['Christmas lights tonight?','Winter WonderLights in Merrillville, 5:30 to 8:30. Come along if you like.'],['What should I wear?','Layers and boots. It is snowing by the lake.']].forEach(([q,a])=>btn(q,()=>{out.textContent='Jarvis: '+a;say('Jarvis',a)},c.querySelector('div')));
+ btn('Send my question to Dad',()=>{const v=c.querySelector('textarea').value.trim();if(!v){out.textContent='Jarvis: Type your question first.';return}location.href='sms:?&body='+encodeURIComponent('Jarvis question from Colin: '+v)},c);
+ $('<p>Or send Dad a voice memo that starts with "Jarvis". He will pass it on and we will answer.</p>',c)}
 const views={
 Home(){if(location.hash=='#colin'){const c=card('<h2>Colin, this one is for you</h2>');link('Get me to the house',D.go[0],c);
  guide('Jarvis',"Your dad meant to draw you a map. Then you were already on your way, so we got to work.",c);
  guide('Qwen',"I offered to carry your bags. I have no arms. So I counted sand dunes instead.",c);
  guide('Jarvis',"He sent very firm opinions about trains. Tap below and it will get you to the house. Welcome, Colin.",c)}guide('Jarvis',season=='w'?"Welcome to the dunes. Start here, dig deeper when you like, and do mind the shelf ice.":"Welcome to the dunes. Start here, dig deeper when you like. The lake is open.");
- const g=card('<h2>Getting here</h2><p>95 Diana Road, Ogden Dunes. From I-94, look for Bass Pro. Trains may hold you at the crossing: just wait.</p>');link('Easy way',D.go[0],g);link('Scenic way',D.go[1],g);
+ ask();const g=card('<h2>Getting here</h2><p>95 Diana Road, Ogden Dunes. From I-94, look for Bass Pro. Trains may hold you at the crossing: just wait.</p>');link('Easy way',D.go[0],g);link('Scenic way',D.go[1],g);
  card(`<h2>Today</h2><div>Sunset at our beach: <b>${sunset()}</b></div><div>Diana Road runs front to back. The main entrance road takes you back to Shore Drive.</div>`);
  const m=card('<h2>See more</h2>');for(const [n,k] of [['Things to do','Quests'],['Stories and history','History'],['Games','Play']])btn(icons[k]+' '+n,()=>{tab=k;draw();scrollTo(0,0)},m);},
 History(){guide('Jarvis',"Sand has a long memory. Tap a story.");
