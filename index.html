@@ -16,7 +16,7 @@ let season=load('season',[10,11,0,1,2,3].includes(new Date().getMonth())?'w':'s'
 const view=document.getElementById('view'),mine=()=>done[who]||(done[who]={});
 const points=n=>D.q.reduce((s,q)=>s+((done[n]||{})[q.t]?q.p:0),0);
 const rank=p=>p>=150?'Dune Legend':p>=90?'Trail Boss':p>=45?'Explorer':p>=10?'Sand Walker':'New in town';
-function say(who2,text){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=who2=='Qwen'?1.08:.96;u.pitch=who2=='Qwen'?1.45:.85;speechSynthesis.speak(u)}
+function say(who2,text){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/\bLouis\b/gi,'Louie'));u.rate=who2=='Qwen'?1.08:.96;u.pitch=who2=='Qwen'?1.45:.85;speechSynthesis.speak(u)}
 function guide(name,text,p=view){const g=$(`<div class=guide><div class=face>${name=='Jarvis'?'🦉':'🐲'}</div><div><b>${name}</b><br><span></span><br><button>Hear it</button></div></div>`,p);g.querySelector('span').textContent=text;g.querySelector('button').onclick=()=>say(name,text)}
 function card(h){return $(`<div class=c>${h}</div>`,view)}
 function btn(t,f,p){const b=$(`<button></button>`,p);b.textContent=t;b.onclick=f;return b}
